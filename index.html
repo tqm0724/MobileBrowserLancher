@@ -40,7 +40,7 @@
 <p class="preview-note" id="fitNote">実際のサイズはブラウザや仮想デスクトップによって異なります。</p></aside>
 </div>
 <section class="notes"><div><h2>ポップアップが開かない場合</h2><p>ランチャーのポップアップを許可してから再度ボタンを押してください。サイズ指定が無視されるブラウザもあります。</p></div><div><h2>GitHub Pagesで使う</h2><p>HTMLをダウンロードし、リポジトリの公開ルートに index.html として配置してください。ビルドは不要です。</p></div></section>
-<div class="foot">URLは保存・中継しません。サイトを開くことだけを行い、入力や注文確定は自動化しません。HTTPS / HTTP のみ対応。</div>
+<div class="foot">入力URLはアプリで保存・中継しません。URLパラメータは履歴等に残る場合があります。サイトを開くことだけを行い、入力や注文確定は自動化しません。HTTPS / HTTP のみ対応。</div>
 </main>
 <script>
 "use strict";
@@ -48,7 +48,7 @@ const form=document.getElementById('launcher'),urlInput=document.getElementById(
 function requestedSize(){return {w:widthInput.valueAsNumber,h:heightInput.valueAsNumber}}
 function effectiveSize(){
  const {w,h}=requestedSize();
- if(!Number.isFinite(w)||!Number.isFinite(h)||w<240||h<300||w>2000||h>2400||w>=h)return null;
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<240||h<300||w>2000||h>2400||w>=h)return null;
  const availableW=Math.max(1,(screen.availWidth||w)-24),availableH=Math.max(1,(screen.availHeight||h)-64);
  const factor=fit.checked?Math.min(1,availableW/w,availableH/h):1;
  return {w:Math.floor(w*factor),h:Math.floor(h*factor),adjusted:factor<1};
@@ -66,8 +66,7 @@ function report(message,error=false){status.textContent=message;status.classList
 presets.forEach(b=>b.addEventListener('click',()=>{widthInput.value=b.dataset.w;heightInput.value=b.dataset.h;update()}));
 [widthInput,heightInput,fit].forEach(e=>e.addEventListener('input',update));
 window.addEventListener('resize',update);
-form.addEventListener('submit',e=>{
- e.preventDefault();
+function launch(){
  let target;
  try{target=new URL(urlInput.value.trim());if(!['http:','https:'].includes(target.protocol)||target.username||target.password)throw Error()}catch{report('有効な HTTP / HTTPS のURLを入力してください。',true);return}
  const d=effectiveSize();
@@ -82,8 +81,15 @@ form.addEventListener('submit',e=>{
   win.location.replace(target.href);
   report(d.w+' × '+d.h+' px で起動を要求しました。実際の表示サイズを新しいウィンドウで確認してください。');
  }catch{try{if(win)win.close()}catch{}report('ウィンドウを開けませんでした。ブラウザのポップアップ設定を確認してください。',true)}
-});
+}
+form.addEventListener('submit',e=>{e.preventDefault();launch()});
+const params=new URLSearchParams(location.hash.startsWith('#url=')?location.hash.slice(1):location.search);
+if(params.has('url'))urlInput.value=params.get('url');
+if(params.has('w'))widthInput.value=params.get('w');
+if(params.has('h'))heightInput.value=params.get('h');
+if(params.has('fit'))fit.checked=params.get('fit')!=='0';
 update();
+if(params.has('url')&&params.get('auto')!=='0')launch();
 </script>
 </body>
 </html>
