@@ -4,10 +4,10 @@ Pickle向け縦長ポップアップ起動ツール。外部依存なし。注�
 
 ## URLだけで起動
 
-公開先を実際のURLに置き換えてください。
+GitHub Pagesの公開予定URLを使用した例です。
 
 ```text
-https://launcher.example.com/?url=https%3A%2F%2Fexample.com&w=390&h=844&fit=1&auto=1
+https://tqm0724.github.io/MobileBrowserLancher/?url=https%3A%2F%2Fexample.com&w=390&h=844&fit=1&auto=1
 ```
 
 | パラメータ | 意味 | 既定値 |
@@ -23,7 +23,7 @@ https://launcher.example.com/?url=https%3A%2F%2Fexample.com&w=390&h=844&fit=1&au
 ```js
 const target = 'https://example.com/?a=1&b=2';
 const params = new URLSearchParams({url:target,w:'390',h:'844',fit:'1',auto:'1'});
-const link = 'https://launcher.example.com/#' + params.toString();
+const link = 'https://tqm0724.github.io/MobileBrowserLancher/#' + params.toString();
 ```
 
 `#url=...` 形式も対応。起動先URLがランチャーへのHTTPリクエストに含まれないため推奨。ただし履歴などには残り得ます。注文URLは第三者に共有しないでください。
@@ -32,6 +32,11 @@ const link = 'https://launcher.example.com/#' + params.toString();
 
 生成したリンクを開くよう指示します。自動ポップアップがブロックされた場合は起動ボタンを一度押してください。必要に応じてブラウザの通常のポップアップ許可設定を利用してください。ブラウザによってはサイズ指定が無視されます。モバイル端末エミュレーションではありません。注文確定は本人の承認を待ってください。
 
-## Cloudflare Pages
+## GitHub Pagesで公開
 
-GitHubリポジトリを接続し、フレームワークなし、ビルドコマンドなし、出力ディレクトリはリポジトリルートに設定。Cloudflare Accessで本番とプレビューの両方を保護し、未認証アクセスが拒否されることを確認してください。認証はHTMLには含まれません。
+1. リポジトリの Settings → Pages を開く。
+2. Source を Deploy from a branch に設定。
+3. main ブランチの / (root) を選択して Save。
+4. デプロイ完了後、https://tqm0724.github.io/MobileBrowserLancher/ を開く。
+
+ビルドや外部依存は不要です。通常のGitHub Pagesでは閲覧者を限定できません。認証情報や秘密のURLをリポジトリに保存しないでください。
